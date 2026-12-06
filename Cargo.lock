@@ -215,7 +215,7 @@ dependencies = [
 
 [[package]]
 name = "arqen"
-version = "0.22.0"
+version = "0.22.1"
 dependencies = [
  "anyhow",
  "async-trait",
