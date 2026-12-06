@@ -1,7 +1,7 @@
 # thingd integration
 
 The optional `thingd-native` adapter is currently compatible with Thingd
-<CurrentVersion kind="native-thingd" :label="false" /> (`>=0.93.7, <0.94.0`). It supplies objects, events, search, links, durable
+<CurrentVersion kind="native-thingd" :label="false" /> (`>=0.93.8, <0.94.0`). It supplies objects, events, search, links, durable
 queues, encryption-aware persistence, and a public replication contract.
 Thingd 0.92.2 provides the optional Rust-native ThingDB backend
 alongside RocksDB. Arqen keeps RocksDB as the default and lets applications opt

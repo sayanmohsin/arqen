@@ -4,7 +4,7 @@
 
 - Upgrade Thingd to `0.93.8`, which avoids logging raw REST errors.
 - Refresh workspace dependencies and move the MSRV to Rust `1.100.1`.
-- Apply TRPL improvements: add `AppResult<T>` alias (Ch.9 error handling), `let...else` concise control flow in `oenv` (Ch.6.3), and iterator-focused documentation for `filter_objects` (Ch.13) alongside doc updates for Thingd 0.87 compatibility.
+- Apply TRPL improvements: add `AppResult<T>` alias (Ch.9 error handling), `let...else` concise control flow in `oenv` (Ch.6.3), and iterator-focused documentation for `filter_objects` (Ch.13), alongside native Thingd integration documentation updates.
 - Add runtime-neutral application startup and lifecycle hook facades, generated
   projects that use `arqen dev`/`arqen start`, automatic reload guidance, and
   readiness-aware multi-service supervision with compact, pretty, JSON, and
