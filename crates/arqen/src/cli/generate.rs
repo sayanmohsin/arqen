@@ -143,7 +143,7 @@ pub fn generate_project(
 name = "{pkg_name}"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.100.1"
 
 [dependencies]
 arqen = {{ version = "{arqen_version}", default-features = false, features = [{feature_text}] }}
@@ -437,7 +437,7 @@ dependency and is not required to build or run this application.
 Run it without installing it permanently:
 
 ```bash
-npx --yes @sayanmohsin/nice-code@0.3.2 --changed --project .
+npx --yes @sayanmohsin/nice-code@0.4.1 --changed --project .
 ```
 "#
 }
@@ -454,11 +454,11 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
-      - run: npx --yes @sayanmohsin/nice-code@0.3.2 --ci --project . --format sarif
+      - run: npx --yes @sayanmohsin/nice-code@0.4.1 --ci --project . --format sarif
 "#
 }
 

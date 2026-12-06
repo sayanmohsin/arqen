@@ -1,6 +1,7 @@
 {
   "name": "arqen-docs",
   "private": true,
+  "packageManager": "pnpm@12.26.0",
   "type": "module",
   "scripts": {
     "dev": "vitepress dev",
@@ -10,11 +11,11 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "mermaid": "^12.1.0",
-    "vue": "^3.5.43"
+    "mermaid": "^12.4.1",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.2",
     "vitepress": "^1.6.4"
   }
 }

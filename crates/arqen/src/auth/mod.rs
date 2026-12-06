@@ -250,17 +250,25 @@ pub struct JwtAuth {
 #[cfg(feature = "http-server")]
 impl JwtAuth {
     /// Create a new JWT auth adapter with a secret key (HMAC).
+    ///
+    /// Panics if the secret is empty. Use [`Self::try_new_secret`] to handle
+    /// invalid secrets without panicking.
     pub fn new_secret(secret: &[u8]) -> Self {
+        Self::try_new_secret(secret).expect("JWT HMAC secret must not be empty")
+    }
+
+    /// Create an HMAC JWT adapter, rejecting an empty secret.
+    pub fn try_new_secret(secret: &[u8]) -> Result<Self, AuthError> {
         use jsonwebtoken::{Algorithm, DecodingKey, Validation};
 
         let mut validation = Validation::new(Algorithm::HS256);
         validation.validate_exp = true;
         validation.validate_nbf = true;
 
-        Self {
-            decoding_key: DecodingKey::from_secret(secret),
+        Ok(Self {
+            decoding_key: DecodingKey::from_secret(secret).map_err(|_| AuthError::Invalid)?,
             validation,
-        }
+        })
     }
 
     /// Create a new JWT auth adapter with RSA public key.
@@ -696,6 +704,15 @@ mod http_tests {
         assert_eq!(ctx.subject, "user-123");
     }
 
+    #[test]
+    fn jwt_secret_rejects_empty_key() {
+        assert!(matches!(
+            JwtAuth::try_new_secret(b""),
+            Err(AuthError::Invalid)
+        ));
+        assert!(JwtAuth::try_new_secret(b"valid-secret").is_ok());
+    }
+
     #[tokio::test]
     async fn test_jwt_auth_decode() {
         let secret = b"test-secret";
@@ -708,7 +725,7 @@ mod http_tests {
         let token = jsonwebtoken::encode(
             &header,
             &claims,
-            &jsonwebtoken::EncodingKey::from_secret(secret),
+            &jsonwebtoken::EncodingKey::from_secret(secret).unwrap(),
         )
         .unwrap();
 
@@ -741,7 +758,7 @@ mod http_tests {
         let token = jsonwebtoken::encode(
             &header,
             &claims,
-            &jsonwebtoken::EncodingKey::from_secret(secret),
+            &jsonwebtoken::EncodingKey::from_secret(secret).unwrap(),
         )
         .unwrap();
 
@@ -777,7 +794,7 @@ mod http_tests {
         let token = jsonwebtoken::encode(
             &header,
             &claims,
-            &jsonwebtoken::EncodingKey::from_secret(b"wrong-secret"),
+            &jsonwebtoken::EncodingKey::from_secret(b"wrong-secret").unwrap(),
         )
         .unwrap();
 

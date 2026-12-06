@@ -1,35 +1,19 @@
 # Nice Code audit
 
-Nice Code is a source-backed review layer for engineering risks that compiler,
-formatter, and linter checks do not fully judge. Arqen runs it through
-`scripts/check-nice-code.sh`, using a checkout of
-[`sayanmohsin/nice-code`](https://github.com/sayanmohsin/nice-code).
+Arqen runs [Nice Code](https://github.com/sayanmohsin/nice-code) through
+`scripts/check-nice-code.sh`. The wrapper and CI use the same pinned release;
+`NICE_CODE_DIR` can select a local checkout for development.
 
-## Current baseline
+The full `v0.4.1` scan on 2026-12-05 reported PASS with no findings or blocked
+checks. Review findings are advisory; critical findings and failed native
+checks remain actionable in CI. Exceptions in `.nice-code.json` document the
+two intentional output and metadata cases.
 
-The full Nice Code `v0.3.2` audit on 2026-09-14 scanned 73 supported files and
-reported `PASS`: zero findings and no blocked checks. The audit is advisory for
-review findings, while critical findings and failed native checks remain
-actionable in CI.
+Nice Code 0.4 adds security guidance and release safeguards, while 0.3.3
+hardens scans. Arqen runs a full scan in CI with review findings included;
+baselines and new-only filtering are unnecessary for the current clean scan.
 
-## Improvement plan
-
-1. Review each development output site and classify it as CLI presentation,
-   operator-facing logging, or test-only output.
-2. Keep CLI presentation human-readable, but use structured tracing for
-   operational events that need filtering or correlation.
-3. Add tests around any output contract that is consumed by scripts or users.
-4. Re-run Nice Code after changes and keep the explicit docs exception narrow.
-
-## Dependency upgrade plan
-
-`cargo update --workspace` was run against the Arqen root workspace on
-2026-09-14. The lockfile was refreshed for the latest compatible releases,
-including `async-compression`, `compression-codecs`, the Clap family, Quinn,
-and Rustls. Three newer transitive versions remain constrained by exact
-requirements in their upstream packages.
-
-Treat those as a separate compatibility upgrade: update one dependency family
-at a time, run the full-feature build and tests, review public API changes,
-then update the release documentation. Keep Thingd constrained to
-`>=0.87.0, <0.88.0` until the Arqen adapter contract is explicitly revalidated (validated 2026-09-14 for 0.87.0 + open-envault 0.4.0).
+The optional `oenv` feature uses the published `open-envault` 0.4.1 release.
+Its updated cryptography dependencies resolve RUSTSEC-2026-0387 and
+RUSTSEC-2026-0620. The Rust dependency audit reports no vulnerabilities;
+it still reports unmaintained `chrono` and `basic-toml` dependencies.

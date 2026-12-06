@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-        with: { components: "rustfmt, clippy" }
+      - uses: dtolnay/rust-toolchain@master
+        with: { toolchain: "1.100.1", components: "rustfmt, clippy" }
       - uses: Swatinem/rust-cache@v2
       - name: Verify lightweight dependency graphs
         run: bash scripts/check-lightweight.sh

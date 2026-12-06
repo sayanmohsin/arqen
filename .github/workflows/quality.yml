@@ -65,7 +65,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-        with: { version: 10 }
+        with: { version: 12.26.0 }
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -81,12 +81,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions-rust-lang/audit@v1
-        with:
-          # rsa has no fixed release yet and lru is pinned transitively by the
-          # validated Thingd/Tantivy range; revisit both on dependency updates.
-          ignore: RUSTSEC-2023-0071,RUSTSEC-2026-0253
       - uses: pnpm/action-setup@v6
-        with: { version: 10 }
+        with: { version: 12.26.0 }
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -100,9 +96,9 @@ jobs:
             if pnpm audit --audit-level high; then
               exit 0
             fi
-            echo "pnpm audit attempt $i failed (likely registry timeout), retrying in 15s..."
+            echo "pnpm audit attempt $i failed; retrying in 15s..."
             sleep 15
           done
-          echo "::warning::pnpm audit failed after 3 retries due to registry timeout - not blocking (transient network)"
-          exit 0
+          echo "::error::pnpm audit failed after 3 attempts"
+          exit 1
         working-directory: docs

@@ -112,7 +112,7 @@ depend on it at runtime, or require Node.js for applications.
 
 ### Working on Arqen
 
-The repository wrapper fetches the pinned Nice Code `v0.3.2` source into a
+The repository wrapper fetches the pinned Nice Code `v0.4.1` source into a
 temporary cache:
 
 ```bash
@@ -129,7 +129,7 @@ the full audit and does not modify the Arqen project.
 Install or invoke the public npm launcher from the application repository:
 
 ```bash
-npx --yes @sayanmohsin/nice-code@0.3.2 --changed --project .
+npx --yes @sayanmohsin/nice-code@0.4.1 --changed --project .
 ```
 
 It requires Node.js 20 or newer. For CI, run the same command with

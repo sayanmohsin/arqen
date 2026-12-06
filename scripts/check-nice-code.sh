@@ -4,7 +4,7 @@ set -euo pipefail
 
 root_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 nice_code_repo=https://github.com/sayanmohsin/nice-code.git
-nice_code_version=${NICE_CODE_VERSION:-0.3.2}
+nice_code_version=${NICE_CODE_VERSION:-0.4.1}
 nice_code_ref="v${nice_code_version#v}"
 
 if [[ -n "${NICE_CODE_DIR:-}" ]]; then

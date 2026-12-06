@@ -12,6 +12,8 @@ extractor.
 `JwtAuth::with_issuer()` and `JwtAuth::with_audience()` enforce the expected
 issuer and audience during token validation. Configure both when the identity
 provider issues tokens for multiple services or audiences.
+`JwtAuth::try_new_secret()` rejects an empty HMAC secret without panicking;
+the existing `new_secret()` constructor panics for an empty secret.
 
 ```rust
 let protected = Router::new()
