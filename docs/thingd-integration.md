@@ -1,9 +1,9 @@
 # thingd integration
 
 The optional `thingd-native` adapter is currently compatible with Thingd
-<CurrentVersion kind="native-thingd" :label="false" /> (`>=0.93.8, <0.94.0`). It supplies objects, events, search, links, durable
+<CurrentVersion kind="native-thingd" :label="false" /> (`>=0.96.0, <0.97.0`). It supplies objects, events, search, links, durable
 queues, encryption-aware persistence, and a public replication contract.
-Thingd 0.92.2 provides the optional Rust-native ThingDB backend
+Thingd provides the optional Rust-native ThingDB backend
 alongside RocksDB. Arqen keeps RocksDB as the default and lets applications opt
 into ThingDB with `storage.native_backend = "thingdb"`. The backend selector is
 available through TOML and `ARQEN_THINGD_NATIVE_BACKEND`; existing RocksDB
@@ -25,10 +25,9 @@ The adapter contract supports:
 - links for relationships.
 
 The Arqen scheduler persists its records through the object contract and hands
-off runs through the queue contract. Native Thingd 0.92.2 supports
-deterministic queue IDs and delayed availability. The current public HTTP
-queue endpoint exposes neither option, so HTTP scheduling returns an explicit
-unsupported error for those operations; it never starts an in-memory timer.
+off runs through the queue contract. Thingd supports deterministic queue IDs
+and delayed availability through the native and current HTTP adapters.
+Scheduling requires a backend that supports the requested queue options.
 
 Implemented and planned adapter paths:
 
@@ -218,3 +217,36 @@ Arqen also records operational metadata such as checkpoints, sync results,
 latency, retries, conflicts, and snapshot fallbacks through its metrics hooks.
 Application audit history, user/tenant ownership, backups, and provider
 credentials are intentionally outside Arqen’s storage integration.
+
+## Optional native features
+
+The default build does not include the native engine. Enable `thingd-native`
+for embedded storage or `thingd-full` for all application-facing native
+features. The matching public crate is available through
+`arqen::thingd::native::engine`. Narrower feature flags remain available for
+maintenance, connectors, and PostgreSQL shadow recovery.
+
+## PostgreSQL shadow recovery
+
+Enable `thingd-shadow` and pass a `ShadowConfig::postgres` in the native
+engine's `PersistentOpenOptions`. Supply the connection string from a secret
+provider and never log the configuration. Use `NativeThingdStore::shadow_status`
+to monitor the committed cursor and unsynchronized tail. Use
+`NativeThingdStore::restore_shadow` to restore into a new directory with the
+same backend and encryption settings. Review the recovered cursor before
+switching the application to the restored directory.
+
+Shadow synchronization is asynchronous. An unavailable PostgreSQL server can
+leave local writes ahead of the recovery cursor. Monitor lag, use a dedicated
+database and least privilege credentials, and perform restore drills. Keep
+independent backups. For HTTP deployments, configure shadow recovery on the
+Thingd sidecar using its own environment settings and restore tools.
+
+## Event pages
+
+Use `ThingdBackend::read_event_page` for newest-first traversal. Pass the
+returned cursor and the same stream and `since` filter on subsequent requests.
+Continue while `has_more` is true, including when a page is empty. Start a new
+traversal to include later appends. Existing `read_events` callers can continue
+using their current interface. Custom backends may report the new method as
+unsupported.

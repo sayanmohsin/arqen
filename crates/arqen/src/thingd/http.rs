@@ -738,7 +738,12 @@ fn event_from_json(value: &Value) -> ThingdEvent {
         id: value["id"].as_str().unwrap_or_default().to_string(),
         stream: value["stream"].as_str().unwrap_or_default().to_string(),
         event_type: value["type"].as_str().unwrap_or_default().to_string(),
-        data: Value::Null,
+        data: parse_body(
+            value
+                .get("data")
+                .or_else(|| value.get("body"))
+                .unwrap_or(&Value::Null),
+        ),
         timestamp: value["createdAt"].as_str().unwrap_or_default().to_string(),
     }
 }
@@ -781,6 +786,64 @@ fn link_from_json(value: &Value) -> ThingdLink {
 
 #[async_trait]
 impl ThingdBackend for HttpThingdBackend {
+    async fn read_event_page(
+        &self,
+        stream: &str,
+        options: super::traits::EventPageOptions,
+    ) -> Result<super::traits::ThingdEventPage, crate::core::AppError> {
+        let mut path = format!("/events/page?stream={}", encode(stream));
+        if let Some(limit) = options.limit {
+            path.push_str(&format!("&limit={limit}"));
+        }
+        if let Some(cursor) = options.cursor {
+            path.push_str(&format!("&cursor={}", encode(&cursor)));
+        }
+        if let Some(since) = options.since {
+            path.push_str(&format!("&since={}", encode(&since)));
+        }
+        let value: Value = self.get(&path).await?;
+        let data = value.get("data").unwrap_or(&value);
+        let events = data
+            .get("events")
+            .and_then(Value::as_array)
+            .ok_or_else(|| {
+                crate::core::AppError::new(
+                    crate::core::ErrorKind::Dependency,
+                    "invalid event page response",
+                )
+            })?
+            .iter()
+            .map(|value| {
+                let mut event = event_from_json(value);
+                event.stream = stream.to_owned();
+                event
+            })
+            .collect();
+        let has_more = data
+            .get("hasMore")
+            .and_then(Value::as_bool)
+            .ok_or_else(|| {
+                crate::core::AppError::new(
+                    crate::core::ErrorKind::Dependency,
+                    "invalid event page response",
+                )
+            })?;
+        let next_cursor = data
+            .get("nextCursor")
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        if has_more && next_cursor.is_none() {
+            return Err(crate::core::AppError::new(
+                crate::core::ErrorKind::Dependency,
+                "missing event page cursor",
+            ));
+        }
+        Ok(super::traits::ThingdEventPage {
+            events,
+            next_cursor,
+            has_more,
+        })
+    }
     async fn get_object(
         &self,
         collection: &str,
@@ -1129,18 +1192,14 @@ impl ThingdBackend for HttpThingdBackend {
         let retry_safe = options.idempotency_key.is_some();
         let idempotency_key = options.idempotency_key;
         let delay_ms = options.delay_ms;
-        let value: Value = self
-            .post_with_retry(
-                &path,
-                json!({
-                    "payload": payload,
-                    "maxAttempts": max_retries,
-                    "idempotencyKey": idempotency_key,
-                    "delayMs": delay_ms,
-                }),
-                retry_safe,
-            )
-            .await?;
+        let mut body = json!({ "payload": payload, "maxAttempts": max_retries });
+        if let Some(key) = idempotency_key {
+            body["idempotencyKey"] = json!(key);
+        }
+        if let Some(delay) = delay_ms {
+            body["delayMs"] = json!(delay);
+        }
+        let value: Value = self.post_with_retry(&path, body, retry_safe).await?;
         Ok(job_from_json(&value))
     }
 

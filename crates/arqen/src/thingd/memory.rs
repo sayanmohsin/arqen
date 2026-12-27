@@ -49,6 +49,60 @@ impl Default for MemoryThingdBackend {
 
 #[async_trait::async_trait]
 impl ThingdBackend for MemoryThingdBackend {
+    async fn read_event_page(
+        &self,
+        stream: &str,
+        options: super::traits::EventPageOptions,
+    ) -> Result<super::traits::ThingdEventPage, AppError> {
+        use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+        let invalid = || {
+            AppError::new(
+                crate::core::ErrorKind::Validation,
+                "invalid event page cursor or stream",
+            )
+        };
+        if stream.is_empty() {
+            return Err(invalid());
+        }
+        let events = lock_mutex(&self.events, "events")?;
+        let events = events.get(stream).map(Vec::as_slice).unwrap_or_default();
+        let (high, before) = if let Some(cursor) = options.cursor {
+            let bytes = URL_SAFE_NO_PAD.decode(cursor).map_err(|_| invalid())?;
+            let (scope, since, high, before): (String, Option<String>, usize, usize) =
+                serde_json::from_slice(&bytes).map_err(|_| invalid())?;
+            if scope != stream || since != options.since || before > high || high > events.len() {
+                return Err(invalid());
+            }
+            (high, before)
+        } else {
+            (events.len(), events.len())
+        };
+        let limit = options.limit.unwrap_or(100).clamp(1, 1000) as usize;
+        let mut matching = (0..before).rev().filter(|&i| {
+            options
+                .since
+                .as_ref()
+                .is_none_or(|since| events[i].timestamp.as_str() >= since.as_str())
+        });
+        let indices: Vec<_> = matching.by_ref().take(limit).collect();
+        let has_more = matching.next().is_some();
+        let next_cursor = if has_more {
+            let before = *indices.last().ok_or_else(invalid)?;
+            Some(
+                URL_SAFE_NO_PAD.encode(
+                    serde_json::to_vec(&(stream, &options.since, high, before))
+                        .map_err(|_| invalid())?,
+                ),
+            )
+        } else {
+            None
+        };
+        Ok(super::traits::ThingdEventPage {
+            events: indices.into_iter().map(|i| events[i].clone()).collect(),
+            next_cursor,
+            has_more,
+        })
+    }
     async fn get_object(
         &self,
         collection: &str,

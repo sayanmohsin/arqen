@@ -173,6 +173,37 @@ fn put_object_into_store(
 
 #[async_trait]
 impl ThingdBackend for NativeThingdBackend {
+    async fn read_event_page(
+        &self,
+        stream: &str,
+        options: super::traits::EventPageOptions,
+    ) -> Result<super::traits::ThingdEventPage, AppError> {
+        let stream = stream.to_owned();
+        self.run_blocking(move |store| {
+            store.with_engine(|engine| {
+                let options = thingd::ListEventsPageOptions {
+                    cursor: options.cursor,
+                    limit: options.limit,
+                    since: options.since,
+                };
+                let page = match engine {
+                    crate::thingd::NativeThingdEngine::Memory(e) => {
+                        e.list_events_page(&stream, options)
+                    }
+                    crate::thingd::NativeThingdEngine::Persistent(e) => {
+                        e.list_events_page(&stream, options)
+                    }
+                }
+                .map_err(to_app_error)?;
+                Ok(super::traits::ThingdEventPage {
+                    events: page.events.iter().map(to_event).collect(),
+                    next_cursor: page.next_cursor,
+                    has_more: page.has_more,
+                })
+            })
+        })
+        .await?
+    }
     async fn get_object(
         &self,
         collection: &str,

@@ -27,6 +27,9 @@ thingd-migration = ["thingd-native", "http-client", "dep:tokio-util"]
 thingd-native = ["dep:thingd"]
 thingd-maintenance = ["thingd-native"]
 thingd-connectors = ["thingd-native", "thingd/connectors"]
+thingd-shadow = ["thingd-native", "thingd/shadow-postgres"]
+thingd-benchmark = ["thingd-native", "thingd/benchmark"]
+thingd-full = ["thingd-maintenance", "thingd-connectors", "thingd-shadow", "thingd-benchmark", "thingd/vectors"]
 logging = ["dep:tracing-appender", "dep:tracing-subscriber"]
 test-util = ["http-server", "dep:tower"]
 
@@ -47,7 +50,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
 subtle = "2"
-thingd = { version = ">=0.93.8, <0.94.0", optional = true, features = ["persistent", "search"] }
+thingd = { version = ">=0.96.0, <0.97.0", optional = true, features = ["persistent", "search"] }
 thiserror = "2"
 tokio = { version = "1", features = ["full"] }
 tokio-util = { version = "0.7", features = ["io"], optional = true }

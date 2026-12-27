@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Upgrade the optional native integration to Thingd 0.96.0.
+- Add opt-in access to all native Thingd features and PostgreSQL shadow
+  status and restore operations.
+- Add stable event pagination across storage adapters and update HTTP queue
+  requests for the current Thingd server.
+- Refresh dependency locks, documentation tooling, and update automation.
+
 - Upgrade Thingd to `0.93.8`, which avoids logging raw REST errors.
 - Refresh workspace dependencies and move the MSRV to Rust `1.100.1`.
 - Apply TRPL improvements: add `AppResult<T>` alias (Ch.9 error handling), `let...else` concise control flow in `oenv` (Ch.6.3), and iterator-focused documentation for `filter_objects` (Ch.13), alongside native Thingd integration documentation updates.

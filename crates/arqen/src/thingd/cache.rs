@@ -192,6 +192,13 @@ impl CachingThingdBackend {
 
 #[async_trait]
 impl ThingdBackend for CachingThingdBackend {
+    async fn read_event_page(
+        &self,
+        stream: &str,
+        options: super::traits::EventPageOptions,
+    ) -> Result<super::traits::ThingdEventPage, AppError> {
+        self.source.read_event_page(stream, options).await
+    }
     async fn get_object(
         &self,
         collection: &str,

@@ -26,6 +26,49 @@ fn thingd_test_backend(base_url: &str) -> HttpThingdBackend {
 }
 
 #[tokio::test]
+#[ignore = "requires a running thingd-server with event pages"]
+async fn thingd_server_event_pages() {
+    let url = std::env::var("ARQEN_THINGD_TEST_URL").expect("Thingd test URL required");
+    let backend = thingd_test_backend(&url);
+    let stream = format!("arqen-page-{}", uuid::Uuid::new_v4());
+    for n in 0..3 {
+        backend
+            .append_event(&stream, "test", serde_json::json!(n))
+            .await
+            .unwrap();
+    }
+    let page = backend
+        .read_event_page(
+            &stream,
+            arqen::thingd::EventPageOptions {
+                limit: Some(2),
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+    assert!(page.has_more);
+    assert_eq!(page.events[0].data, serde_json::json!(2));
+    backend
+        .append_event(&stream, "test", serde_json::json!(3))
+        .await
+        .unwrap();
+    let next = backend
+        .read_event_page(
+            &stream,
+            arqen::thingd::EventPageOptions {
+                cursor: page.next_cursor,
+                limit: Some(2),
+                since: None,
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(next.events[0].data, serde_json::json!(0));
+    assert!(!next.has_more);
+}
+
+#[tokio::test]
 #[ignore = "requires a running thingd-server"]
 async fn thingd_server_public_rest_contract() {
     let base_url = std::env::var("ARQEN_THINGD_TEST_URL")

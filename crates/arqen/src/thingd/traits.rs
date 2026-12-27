@@ -44,6 +44,29 @@ pub struct ThingdEvent {
     pub timestamp: String,
 }
 
+/// Options for a newest-first event traversal.
+#[derive(Debug, Clone, Default)]
+pub struct EventPageOptions {
+    /// Opaque cursor from the previous page.
+    pub cursor: Option<String>,
+    /// Maximum number of events, capped by the backend.
+    pub limit: Option<u64>,
+    /// Inclusive ISO 8601 creation time lower bound.
+    pub since: Option<String>,
+}
+
+/// One page of events from a stable traversal.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ThingdEventPage {
+    /// Events in descending sequence order.
+    pub events: Vec<ThingdEvent>,
+    /// Opaque continuation cursor.
+    pub next_cursor: Option<String>,
+    /// Whether another page can be requested, even if this page is empty.
+    pub has_more: bool,
+}
+
 /// A job in a thingd queue.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ThingdJob {
@@ -411,6 +434,18 @@ pub trait ThingdBackend: Send + Sync {
         from: Option<String>,
         limit: usize,
     ) -> Result<Vec<ThingdEvent>, crate::core::AppError>;
+
+    /// Read a stable newest-first page. Backends may report this as unsupported.
+    async fn read_event_page(
+        &self,
+        _stream: &str,
+        _options: EventPageOptions,
+    ) -> Result<ThingdEventPage, AppError> {
+        Err(AppError::new(
+            ErrorKind::NotImpl,
+            "event pages are unsupported",
+        ))
+    }
 
     /// Push a job to a queue.
     async fn push_job(

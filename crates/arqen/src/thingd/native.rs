@@ -36,6 +36,12 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::core::{AppError, ErrorKind};
 
+/// The matching public Thingd Rust API, available when native integration is enabled.
+pub use thingd as engine;
+
+#[cfg(feature = "thingd-shadow")]
+pub use thingd::{ShadowConfig, ShadowProviderKind, ShadowState, ShadowStatus};
+
 #[cfg(feature = "http-client")]
 use thingd::ThingdResult;
 use thingd::{MemoryEvent, MemoryObject, ReplicationConfig, ReplicationService, ThingStore};
@@ -109,6 +115,35 @@ fn lock_engine(
 }
 
 impl NativeThingdStore {
+    /// Read the native shadow worker status. Memory stores have no shadow.
+    #[cfg(feature = "thingd-shadow")]
+    pub fn shadow_status(&self) -> Result<ShadowStatus, AppError> {
+        self.with_engine(|engine| match engine {
+            NativeThingdEngine::Memory(_) => ShadowStatus::default(),
+            NativeThingdEngine::Persistent(store) => store.shadow_status(),
+        })
+    }
+
+    /// Restore a PostgreSQL shadow into a new directory without switching this store.
+    /// Returns the committed cursor. Unsynchronized writes may be absent.
+    /// This operation blocks while the recovered store is verified.
+    #[cfg(feature = "thingd-shadow")]
+    pub fn restore_shadow(
+        connection_string: &str,
+        instance_id: &str,
+        destination: impl AsRef<Path>,
+        backend: thingd::PersistentBackend,
+        encryption: Option<thingd::EncryptionConfig>,
+    ) -> Result<u64, thingd::ThingdError> {
+        thingd::PersistentEngine::restore_shadow_from_postgres(
+            connection_string,
+            instance_id,
+            destination,
+            backend,
+            encryption,
+        )
+    }
+
     /// Create a new in-memory native thingd store.
     #[must_use]
     pub fn memory() -> Self {

@@ -143,6 +143,21 @@ impl ScopedThingdBackend {
 
 #[async_trait]
 impl ThingdBackend for ScopedThingdBackend {
+    async fn read_event_page(
+        &self,
+        stream: &str,
+        options: super::traits::EventPageOptions,
+    ) -> Result<super::traits::ThingdEventPage, AppError> {
+        let namespace = self.namespace();
+        let mut page = self
+            .inner
+            .read_event_page(&format!("{namespace}/event/{stream}"), options)
+            .await?;
+        for event in &mut page.events {
+            event.stream = stream.to_string();
+        }
+        Ok(page)
+    }
     async fn get_object(
         &self,
         collection: &str,

@@ -28,6 +28,8 @@ jobs:
           echo "LLVM_CONFIG_PATH=$(command -v llvm-config)" >> "$GITHUB_ENV"
           echo "LIBCLANG_PATH=$(dirname "$(find /usr/lib/llvm-* -name libclang.so -print -quit)")" >> "$GITHUB_ENV"
       - run: cargo fmt --all -- --check
+      - name: Check optional native feature selection
+        run: cargo check -p arqen --locked --no-default-features --features thingd-full
       - run: cargo check --workspace --all-features
       - name: Clippy default features without warnings
         run: cargo clippy -p arqen --all-targets -- -D warnings
