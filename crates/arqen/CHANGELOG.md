@@ -25,6 +25,20 @@
   APIs.
 - Upgrade the Thingd dependency to `0.86.3`.
 
+## [0.23.0](https://github.com/sayanmohsin/arqen/compare/arqen-v0.22.0...arqen-v0.23.0) (2026-12-27)
+
+
+### Features
+
+* upgrade optional Thingd integration and refresh dependencies ([c4cf520](https://github.com/sayanmohsin/arqen/commit/c4cf520807138a4de70bb514f9e7af9f784dcafc))
+
+
+### Bug Fixes
+
+* **deps:** refresh dependencies and Rust toolchain ([a9ef5f5](https://github.com/sayanmohsin/arqen/commit/a9ef5f5ded19cb6dc1022b6c4c3bd9e0fd380467))
+* **deps:** upgrade thingd to 0.93.8 ([baa3ea8](https://github.com/sayanmohsin/arqen/commit/baa3ea888515919836b548ad39551178ac1fd86e))
+* **docs:** update Thingd compatibility range ([85bb89b](https://github.com/sayanmohsin/arqen/commit/85bb89b7047b766d02741fd78b588c15b3eabbe4))
+
 ## [0.22.0](https://github.com/sayanmohsin/arqen/compare/arqen-v0.21.0...arqen-v0.22.0) (2026-10-13)
 
 
