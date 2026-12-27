@@ -41,7 +41,7 @@ This generates:
 
 ```text
 hello-api/
-  Cargo.toml          # current Arqen 0.22 release and selected features
+  Cargo.toml          # current Arqen 0.23 release and selected features
   README.md
   arqen.toml         # runtime configuration
   .env.example       # environment template
