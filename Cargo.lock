@@ -4135,9 +4135,9 @@ dependencies = [
 
 [[package]]
 name = "thingd"
-version = "0.96.0"
+version = "0.97.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f4cd7bf1494e85745aff526266543378be487a8f23ab4425f197a9846caee039"
+checksum = "08e63b5b824bdff6ccde9cd98942eefb7bf33da9fedd02749dee5c006c039d49"
 dependencies = [
  "calamine",
  "chacha20poly1305",
@@ -4163,9 +4163,9 @@ dependencies = [
 
 [[package]]
 name = "thingdb"
-version = "0.96.0"
+version = "0.97.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4b6d24b18d20f71e81560b32116d28dff484d4a492f66bead7b9d01fb954748"
+checksum = "764be167bb37850ebc1d9bf65aae9c5a00c2a0da357f83ebba975119bb8354c2"
 dependencies = [
  "arc-swap",
  "crc32fast",
